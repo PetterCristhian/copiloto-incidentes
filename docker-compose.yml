@@ -1,0 +1,48 @@
+services:
+  weaviate:
+    image: semitechnologies/weaviate:1.38.26
+    command: ["--host", "0.0.0.0", "--port", "8080", "--scheme", "http"]
+    # Só escuta na própria máquina: o acesso anônimo é aceitável apenas em desenvolvimento.
+    ports:
+      - "127.0.0.1:8090:8080"
+      - "127.0.0.1:50061:50051"
+    environment:
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      DEFAULT_VECTORIZER_MODULE: none
+      CLUSTER_HOSTNAME: node1
+      DISABLE_TELEMETRY: "true"
+      LIMIT_RESOURCES: "true"
+    volumes:
+      - weaviate:/var/lib/weaviate
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/v1/.well-known/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    profiles: [app]
+    depends_on:
+      weaviate:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      WEAVIATE_HOST: weaviate
+      WEAVIATE_PORT: "8080"
+      WEAVIATE_GRPC_PORT: "50051"
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - dados:/app/data
+
+volumes:
+  weaviate:
+  dados:
