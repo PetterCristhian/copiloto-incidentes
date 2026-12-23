@@ -27,6 +27,7 @@ O enunciado do projeto foi colado sem instruções extras: aplicação completa 
 | Implementação | RAG, experts, grafo, API e interface | Execução real com Ollama e Weaviate |
 | Testes | Unidade com dublês e integração com Weaviate real | `npm run check` e `npm run test:integration` |
 | Auditoria | Outro agente, sem ver a conversa, tentou quebrar o sistema | Cada achado virou teste |
+| CI | Lint, tipos, unidade e integração com Weaviate no GitHub Actions | Passou na primeira execução |
 | Avaliação | 12 casos com o modelo real | [AVALIACAO.md](../AVALIACAO.md) |
 
 ## O que a IA errou e como foi corrigido
@@ -83,5 +84,4 @@ Esta é a parte que mais mostra por que revisar o que é gerado.
 ## O que não foi verificado
 
 - O provedor OpenAI: a troca é coberta por teste de montagem, mas nenhuma chamada real foi feita, por falta de chave.
-- O workflow de CI: foi escrito, mas não executado, porque o repositório é só local.
 - O desempenho com incidentes reais: base e casos são fictícios e foram escritos juntos.
