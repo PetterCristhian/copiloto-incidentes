@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Copiloto de Incidentes</title>
+    <link rel="icon" href="icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilo.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="topo">
+      <h1>Copiloto de Incidentes</h1>
+      <button type="button" id="nova" class="secundario">Nova análise</button>
+    </header>
+    <div class="grade">
+      <nav aria-label="Histórico de análises">
+        <h2>Histórico</h2>
+        <ul id="historico"></ul>
+      </nav>
+      <main>
+        <form id="formulario" class="cartao">
+          <label for="relato">O que está acontecendo?</label>
+          <p class="dica" id="dica">
+            Cole o alerta, o erro ou o relato do cliente. Senhas, tokens e dados pessoais são
+            mascarados antes da análise.
+          </p>
+          <textarea
+            id="relato"
+            name="relato"
+            rows="5"
+            minlength="15"
+            maxlength="8000"
+            required
+            aria-describedby="dica"
+          ></textarea>
+          <div class="linha">
+            <button type="submit" id="enviar">Analisar incidente</button>
+            <span class="dica">Exemplos:</span>
+            <div id="exemplos" class="linha"></div>
+          </div>
+        </form>
+        <ol id="etapas" class="etapas" aria-live="polite" hidden></ol>
+        <p id="erro" class="erro" role="alert" hidden></p>
+        <div id="resultado"></div>
+      </main>
+    </div>
+  </body>
+</html>
