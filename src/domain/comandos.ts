@@ -79,6 +79,14 @@ export function ehSomenteLeitura(comando: string): boolean {
     .every((parte) => SOMENTE_LEITURA.some((padrao) => padrao.test(parte)));
 }
 
+const ROLLBACK = new RegExp(`^kubectl${OPCOES}\\s+rollout\\s+undo\\s+[\\w./-]+${OPCOES}$`, "i");
+
+/** Só o rollback puro: com encadeamento ou substituição, deixa de ser reconhecido. */
+export function ehRollback(comando: string): boolean {
+  const alvo = normalizar(comando);
+  return !/[;&|`$<>\n]/.test(alvo) && ROLLBACK.test(alvo);
+}
+
 const FERRAMENTAS =
   /\b(?:kubectl|redis-cli|rabbitmqctl|rabbitmqadmin|curl|docker|helm|terraform|systemctl|cmctl|psql|aws)\s+[^`.]+/gi;
 

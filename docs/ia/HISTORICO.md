@@ -43,6 +43,12 @@ Esta é a parte que mais mostra por que revisar o que é gerado.
 | O modelo escrevia a palavra `"null"` no campo de comando, que aparecia como comando não verificado | Limpeza em código |
 | Passos com ação no formato `verificar_status_certificado` | Regra no prompt. O primeiro exemplo usado citava o RabbitMQ e o modelo o copiou para um incidente de certificado; foi trocado por um formato sem assunto |
 
+**Visto pelo autor na demonstração**
+
+| Problema | Correção |
+| --- | --- |
+| O plano exigia aprovação para rollback, e a política da própria base diz que não precisa | O autor decidiu seguir a política; a exceção virou regra em código, só para rollback isolado |
+
 **Vistos pelos testes**
 
 | Problema | Correção |

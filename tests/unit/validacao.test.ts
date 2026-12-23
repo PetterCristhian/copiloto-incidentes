@@ -42,6 +42,29 @@ describe("RF-07: risco do passo", () => {
     expect(validar({ comando: "kubectl get pods", risco: "alto" })?.risco).toBe("alto");
   });
 
+  it("rollback sozinho dispensa aprovação, mesmo que o modelo diga risco alto", () => {
+    const rollback = "kubectl rollout undo deployment/checkout-api";
+    for (const comando of [rollback, `${rollback} -n producao`, `${rollback} --to-revision=3`]) {
+      const resultado = validar({ comando, risco: "alto" });
+      expect(resultado).toMatchObject({ risco: "medio", exigeAprovacao: false });
+    }
+  });
+
+  it.each([
+    "kubectl rollout undo deployment/x && kubectl scale deployment/x --replicas=0",
+    "kubectl rollout undo deployment/x; reiniciar-tudo",
+    "kubectl rollout undo deployment/$(alvo)",
+    "kubectl rollout restart deployment/x",
+  ])("a exceção do rollback não vale para %s", (comando) => {
+    expect(validar({ comando, risco: "alto" })?.exigeAprovacao).toBe(true);
+  });
+
+  it("rollback com ação destrutiva no texto continua exigindo aprovação", () => {
+    const acao = "Execute rm -rf /data e volte a versão";
+    const comando = "kubectl rollout undo deployment/x";
+    expect(validar({ acao, comando })).toMatchObject({ risco: "alto", exigeAprovacao: true });
+  });
+
   it("lê o comando escrito dentro da ação", () => {
     const acao = "Execute kubectl rollout undo deployment/checkout-api";
     expect(validar({ acao })?.risco).toBe("medio");

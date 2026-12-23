@@ -1,4 +1,4 @@
-import { comandosNoTexto, ehDestrutivo, ehSomenteLeitura } from "./comandos.ts";
+import { comandosNoTexto, ehDestrutivo, ehRollback, ehSomenteLeitura } from "./comandos.ts";
 import type {
   Comunicacao,
   Diagnostico,
@@ -142,9 +142,7 @@ function validarPasso(
     avisos.push(`${onde}: comando não consta na base de conhecimento, confira antes de usar.`);
   }
 
-  const comandos = [...comandosNoTexto(passo.acao), ...(comando ? [comando] : [])];
-  const altera = comandos.some((c) => !ehSomenteLeitura(c));
-  const risco = destrutivo ? "alto" : altera && passo.risco === "baixo" ? "medio" : passo.risco;
+  const risco = calcularRisco(passo, comando, destrutivo);
   return {
     valor: {
       ...passo,
@@ -156,6 +154,20 @@ function validarPasso(
     },
     avisos,
   };
+}
+
+function calcularRisco(
+  { acao, risco }: PlanoProposto["passos"][number],
+  comando: string | null,
+  destrutivo: boolean,
+): Passo["risco"] {
+  if (destrutivo) return "alto";
+  const comandos = [...comandosNoTexto(acao), ...(comando ? [comando] : [])];
+  const alteracoes = comandos.filter((c) => !ehSomenteLeitura(c));
+  if (alteracoes.length === 0) return risco;
+  // A política de mudanças emergenciais dispensa aprovação para voltar a versão.
+  if (alteracoes.every(ehRollback)) return "medio";
+  return risco === "baixo" ? "medio" : risco;
 }
 
 /** Modelos pequenos às vezes escrevem a palavra "null" em vez de deixar o campo nulo. */
