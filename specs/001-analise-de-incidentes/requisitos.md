@@ -18,7 +18,7 @@ Pessoa desenvolvedora ou de operações em plantão, que recebe um alerta e prec
 | RF-04 | Diagnosticar com fontes | Cada hipótese cita as evidências usadas; o agente pode fazer buscas adicionais por conta própria |
 | RF-05 | Admitir quando não sabe | Sem evidência suficiente, o sistema não inventa diagnóstico: informa a lacuna e recomenda escalar |
 | RF-06 | Propor plano de ação | Passos ordenados com risco, comando (se houver) e fontes |
-| RF-07 | Validar a saída em código | Citações inexistentes são removidas; comando destrutivo exige aprovação humana; comando que não está nas fontes é sinalizado |
+| RF-07 | Validar a saída em código | Citações inexistentes são removidas; comando destrutivo exige aprovação humana; comando que altera produção tem no mínimo risco médio; comando que não está nas fontes é sinalizado |
 | RF-08 | Redigir a comunicação | Uma mensagem técnica e uma para áreas de negócio, sem jargão |
 | RF-09 | Acompanhar o progresso | A interface mostra cada etapa enquanto a análise roda |
 | RF-10 | Consultar o histórico | Análises ficam salvas e podem ser reabertas |

@@ -6,7 +6,7 @@ import {
   type BaseMessage,
 } from "@langchain/core/messages";
 import type { RunnableConfig } from "@langchain/core/runnables";
-import { tool } from "@langchain/core/tools";
+import { tool, ToolInputParsingException } from "@langchain/core/tools";
 import { z } from "zod";
 import {
   esquemaDiagnostico,
@@ -107,7 +107,7 @@ async function executarFerramenta(executar: () => Promise<string>): Promise<stri
   try {
     return await executar();
   } catch (erro) {
-    if (erro instanceof Error && erro.name === "ToolInputParsingException") {
+    if (erro instanceof ToolInputParsingException) {
       return "Consulta inválida: envie um texto de 3 a 300 caracteres.";
     }
     throw erro;

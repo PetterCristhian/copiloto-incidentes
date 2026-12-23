@@ -13,8 +13,14 @@ const fontes = z
   .describe('Rótulos das evidências usadas, por exemplo ["E1", "E3"]. Somente rótulos recebidos.');
 
 export const esquemaTriagem = z.object({
-  titulo: z.string().describe("Título curto do incidente, com até 12 palavras"),
-  justificativa: z.string().describe("Uma frase ligando o impacto relatado à política"),
+  titulo: z
+    .string()
+    .describe(
+      "Serviço e sintoma principal, com até 12 palavras. Ex.: Login devolve 401 no auth-api",
+    ),
+  justificativa: z
+    .string()
+    .describe("Uma frase completa ligando o impacto relatado ao nível da política"),
   severidade: z.enum(SEVERIDADES),
   servicos: z.array(z.string()).describe("Serviços afetados, somente nomes do catálogo"),
   sintomas: z.array(z.string()).describe("Sintomas observáveis citados no relato"),
@@ -39,7 +45,11 @@ export const esquemaDiagnostico = z.object({
 export type Diagnostico = z.infer<typeof esquemaDiagnostico>;
 
 export const esquemaPassoProposto = z.object({
-  acao: z.string().describe("O que fazer, em uma frase no imperativo"),
+  acao: z
+    .string()
+    .describe(
+      'Ação concreta no imperativo, dizendo o que verificar ou mudar e onde. Nunca um título genérico como "Confirmar a causa"',
+    ),
   comando: z
     .string()
     .nullable()

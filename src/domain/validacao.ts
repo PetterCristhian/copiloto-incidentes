@@ -20,6 +20,21 @@ const COMANDOS_DESTRUTIVOS: RegExp[] = [
   /\bdocker\s+(?:system|volume)\s+(?:prune|rm)\b/i,
 ];
 
+/** Reversíveis, mas mudam o comportamento de produção: nunca são risco baixo. */
+const COMANDOS_QUE_ALTERAM_PRODUCAO: RegExp[] = [
+  /\bkubectl\s+(?:\S+\s+)*?(?:rollout\s+(?:undo|restart)|scale|set|create|apply|patch|edit|drain|cordon)\b/i,
+  /\bpg_(?:terminate|cancel)_backend\b/i,
+  /\bconfig\s+set\b/i,
+  /\b(?:update|insert\s+into|alter)\s+\w+/i,
+  /\bcurl\b.*(?:-X\s*|--request[\s=]+)(?:PUT|POST|PATCH)\b/i,
+  /\bcmctl\s+renew\b/i,
+  /\b(?:systemctl|service)\s+.*(?:re)?(?:start|stop)\b/i,
+];
+
+export function alteraProducao(comando: string): boolean {
+  return COMANDOS_QUE_ALTERAM_PRODUCAO.some((padrao) => padrao.test(comando));
+}
+
 export function ehDestrutivo(comando: string): boolean {
   return COMANDOS_DESTRUTIVOS.some((padrao) => padrao.test(comando));
 }
@@ -96,12 +111,17 @@ export function validarPlano(plano: PlanoProposto, evidencias: Evidencia[]): Val
       ...passo,
       comando,
       fontes: validas,
-      risco: destrutivo ? "alto" : passo.risco,
+      risco: ajustarRisco(passo.risco, comando, destrutivo),
       exigeAprovacao: destrutivo || passo.risco === "alto",
       comandoVerificado,
     };
   });
   return { valor: { ...plano, passos }, avisos };
+}
+
+function ajustarRisco(risco: Passo["risco"], comando: string | null, destrutivo: boolean) {
+  if (destrutivo) return "alto";
+  return risco === "baixo" && comando && alteraProducao(comando) ? "medio" : risco;
 }
 
 export const planoTemFonte = (plano: Plano): boolean =>

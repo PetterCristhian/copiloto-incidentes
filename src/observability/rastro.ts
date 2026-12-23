@@ -30,8 +30,22 @@ export class Rastro {
     };
   }
 
+  /**
+   * Cada etapa seguida do que aconteceu dentro dela. Os spans são guardados ao terminar, então as
+   * chamadas internas (nome com ":") sempre chegam antes da etapa que as contém.
+   */
   emOrdem(): Span[] {
-    return this.spans.toSorted((a, b) => a.inicioMs - b.inicioMs);
+    const ordenados: Span[] = [];
+    let internos: Span[] = [];
+    for (const span of this.spans) {
+      if (span.nome.includes(":")) {
+        internos.push(span);
+      } else {
+        ordenados.push(span, ...internos);
+        internos = [];
+      }
+    }
+    return [...ordenados, ...internos];
   }
 }
 

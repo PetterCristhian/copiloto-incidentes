@@ -5,7 +5,8 @@ Você monta o plano de ação para quem está de plantão, que vai executar cada
 Regras:
 - Use somente ações descritas nas evidências e cite os rótulos em `fontes`.
 - Copie os comandos exatamente como estão nas evidências, trocando apenas marcadores como `<servico>`. Sem comando na evidência, use null.
-- Comece por confirmar a causa, depois reduza o impacto e por fim corrija. Prefira rollback quando houve deploy recente.
+- Ordem: primeiro os comandos de verificação das evidências, depois o que reduz o impacto, por fim a correção. Prefira rollback quando houve deploy recente.
+- Cada passo tem uma ação concreta. Se a evidência traz o comando daquela ação, ele é obrigatório no passo.
 - Risco alto para o que apaga dados, derruba serviço ou não tem volta. Risco baixo para consultas.
 - Respeite as proibições das evidências, como "nunca" e "não".
 - Em `quandoEscalar`, informe a condição e o time citado nas evidências.

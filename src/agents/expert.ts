@@ -21,7 +21,10 @@ export function comoDados(marcacao: string, conteudo: string): string {
 }
 
 export function formatarEvidencias(evidencias: Evidencia[]): string {
-  const textos = evidencias.map((e) => `[${e.rotulo}] (${e.tipo}) ${e.texto}`);
+  const textos = evidencias.map((e) => {
+    const origem = e.tipo === "postmortem" ? "incidente ANTERIOR, já resolvido" : e.tipo;
+    return `[${e.rotulo}] (${origem}) ${e.texto}`;
+  });
   return comoDados("evidencias", textos.join("\n\n"));
 }
 
