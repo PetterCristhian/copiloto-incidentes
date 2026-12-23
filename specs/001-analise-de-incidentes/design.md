@@ -45,8 +45,10 @@ O modelo não é a autoridade sobre as próprias fontes. A validação é determ
 
 1. Remove citações a rótulos que não existem. Hipótese sem fonte cai para confiança baixa.
 2. Comando com padrão destrutivo passa para risco alto e exige aprovação.
-3. Comando que altera produção (reinício, rollback, escala, configuração, encerramento de conexão) tem no mínimo risco médio, mesmo que o modelo diga baixo.
-4. Comando que não aparece literalmente nas evidências é marcado como não verificado.
+3. Só comando de uma lista de leitura pode ter risco baixo. O que não está na lista tem no mínimo risco médio, para que um comando esquecido na lista de destrutivos não passe como seguro.
+4. Comando que não aparece literalmente em um documento de `knowledge/` é marcado como não verificado. Postmortem criado por usuário não serve de prova.
+5. As mesmas regras de citação e de ação destrutiva valem para os textos livres, inclusive as mensagens.
+6. Passo sem fonte gera aviso.
 
 ## API
 

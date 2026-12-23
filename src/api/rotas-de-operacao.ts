@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { TIPOS_DE_DOCUMENTO } from "../domain/esquemas.ts";
+import { mascararSegredos } from "../domain/privacidade.ts";
 import { validarEntrada, type DependenciasDaApi } from "./http.ts";
 
 const consulta = z.object({
@@ -17,7 +18,7 @@ export function registrarRotasDeOperacao(app: FastifyInstance, deps: Dependencia
 
   app.get("/api/conhecimento/busca", async (req) => {
     const { q, tipo } = validarEntrada(consulta, req.query);
-    return base.buscar(q, tipo && { tipos: [tipo] });
+    return base.buscar(mascararSegredos(q), tipo && { tipos: [tipo] });
   });
 
   app.get("/health", async () => ({ situacao: "ok" }));

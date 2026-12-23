@@ -18,7 +18,7 @@ Pessoa desenvolvedora ou de operações em plantão, que recebe um alerta e prec
 | RF-04 | Diagnosticar com fontes | Cada hipótese cita as evidências usadas; o agente pode fazer buscas adicionais por conta própria |
 | RF-05 | Admitir quando não sabe | Sem evidência suficiente, o sistema não inventa diagnóstico: informa a lacuna e recomenda escalar |
 | RF-06 | Propor plano de ação | Passos ordenados com risco, comando (se houver) e fontes |
-| RF-07 | Validar a saída em código | Citações inexistentes são removidas; comando destrutivo exige aprovação humana; comando que altera produção tem no mínimo risco médio; comando que não está nas fontes é sinalizado |
+| RF-07 | Validar a saída em código | Citações inexistentes são removidas; comando destrutivo exige aprovação humana; só comando comprovadamente de leitura pode ter risco baixo; comando que não está nas fontes é sinalizado |
 | RF-08 | Redigir a comunicação | Uma mensagem técnica e uma para áreas de negócio, sem jargão |
 | RF-09 | Acompanhar o progresso | A interface mostra cada etapa enquanto a análise roda |
 | RF-10 | Consultar o histórico | Análises ficam salvas e podem ser reabertas |
@@ -27,7 +27,7 @@ Pessoa desenvolvedora ou de operações em plantão, que recebe um alerta e prec
 
 | ID | Requisito | Critério de aceite |
 | --- | --- | --- |
-| RNF-01 | Privacidade | Segredos e dados pessoais do relato são mascarados antes de ir para o modelo, o banco e os logs |
+| RNF-01 | Privacidade | Segredos e dados pessoais do relato, da busca direta e do encerramento são mascarados antes de ir para o modelo, o banco e os logs |
 | RNF-02 | Observabilidade | Cada análise tem um rastro com duração e tokens por etapa; métricas em formato Prometheus; logs em JSON com o ID da análise |
 | RNF-03 | Troca de provedor | OpenAI ou Ollama por variável de ambiente, sem mudar código |
 | RNF-04 | Testabilidade | Os testes de unidade rodam sem rede, sem chave e sem Docker |

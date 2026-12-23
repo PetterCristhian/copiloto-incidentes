@@ -11,13 +11,14 @@ import weaviate, {
   type WeaviateClient,
 } from "weaviate-client";
 import type { Ambiente } from "../config/ambiente.ts";
-import type { TipoDeDocumento } from "../domain/esquemas.ts";
+import { ErroDeAplicacao } from "../domain/erros.ts";
+import type { Origem, TipoDeDocumento } from "../domain/esquemas.ts";
 import type {
   BaseDeConhecimento,
   FiltroDeBusca,
   TrechoEncontrado,
 } from "./base-de-conhecimento.ts";
-import { dividirDocumento, type Documento, type Origem } from "./documentos.ts";
+import { dividirDocumento, type Documento } from "./documentos.ts";
 
 const CAMPOS = ["documentoId", "tipo", "titulo", "secao", "servicos", "origem", "ordem"];
 /** Peso do vetor na busca híbrida; o restante é da busca por palavra-chave (BM25). */
@@ -81,6 +82,7 @@ export async function criarBaseWeaviate(opcoes: OpcoesDaBase): Promise<BaseDeCon
     const m = documento.metadata;
     return {
       documentoId: String(m["documentoId"]),
+      origem: m["origem"] as Origem,
       tipo: m["tipo"] as TipoDeDocumento,
       titulo: String(m["titulo"]),
       secao: String(m["secao"]),
@@ -151,5 +153,25 @@ export async function criarBaseWeaviate(opcoes: OpcoesDaBase): Promise<BaseDeCon
     return trechos.length;
   }
 
-  return { buscar, obterDocumento, indexar, pronta: () => cliente.isReady() };
+  return {
+    buscar: comErroClaro(buscar),
+    obterDocumento: comErroClaro(obterDocumento),
+    indexar: comErroClaro(indexar),
+    pronta: () => cliente.isReady(),
+  };
+}
+
+/** O Weaviate pode cair depois da checagem inicial; quem chamou recebe 503, não erro interno. */
+function comErroClaro<A extends unknown[], R>(operacao: (...args: A) => Promise<R>) {
+  return async (...args: A): Promise<R> => {
+    try {
+      return await operacao(...args);
+    } catch (erro) {
+      throw new ErroDeAplicacao(
+        503,
+        "A base de conhecimento não respondeu. Verifique o Weaviate e o modelo de embeddings.",
+        { cause: erro },
+      );
+    }
+  };
 }

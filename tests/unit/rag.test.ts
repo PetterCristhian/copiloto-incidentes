@@ -23,6 +23,7 @@ const trecho = (documentoId: string, secao = "S", similaridade = 0.6): TrechoEnc
   secao,
   similaridade,
   tipo: "runbook",
+  origem: "arquivo",
   titulo: documentoId,
   texto: documentoId,
 });

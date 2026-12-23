@@ -1,5 +1,6 @@
 import type { BaseDeConhecimento, TrechoEncontrado } from "../../src/rag/base-de-conhecimento.ts";
-import { dividirDocumento, type Documento, type Origem } from "../../src/rag/documentos.ts";
+import type { Origem } from "../../src/domain/esquemas.ts";
+import { dividirDocumento, type Documento } from "../../src/rag/documentos.ts";
 
 /** Base em memória: encontra um trecho quando ele contém alguma palavra longa da consulta. */
 export class BaseEmMemoria implements BaseDeConhecimento {
@@ -34,13 +35,16 @@ export class BaseEmMemoria implements BaseDeConhecimento {
 
   #trechos() {
     return [...this.documentos.values()].flatMap(({ documento, origem }) =>
-      dividirDocumento(documento, origem).map(({ documentoId, tipo, titulo, secao, texto }) => ({
-        documentoId,
-        tipo,
-        titulo,
-        secao,
-        texto,
-      })),
+      dividirDocumento(documento, origem).map(
+        ({ documentoId, tipo, titulo, secao, texto, origem: o }) => ({
+          documentoId,
+          tipo,
+          titulo,
+          secao,
+          texto,
+          origem: o,
+        }),
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Analise } from "../../src/domain/esquemas.ts";
 import { montarCenario, RELATO } from "../fakes/cenario.ts";
@@ -60,6 +61,23 @@ describe("RF-09: progresso por eventos", () => {
   });
 });
 
+describe("RNF-05: cliente que desconecta", () => {
+  it.each(["/api/analises", "/api/analises/stream"])("interrompe %s", async (rota) => {
+    cenario = montarCenario({}, { demoraMs: 60 });
+    const endereco = await cenario.servidor.listen({ port: 0 });
+    const pedido = fetch(endereco + rota, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ relato: RELATO }),
+      signal: AbortSignal.timeout(90),
+    }).then((resposta) => resposta.text());
+    await expect(pedido).rejects.toThrow();
+    await setTimeout(400); // tempo de sobra para as 5 chamadas, se não fosse cancelada
+    expect(cenario.modelo.entradas.length).toBeLessThan(4);
+    expect(cenario.repositorio.listar()).toEqual([]);
+  });
+});
+
 describe("RF-10: histórico", () => {
   it("lista e reabre análises", async () => {
     const id = await criarAnalise();
@@ -98,6 +116,33 @@ describe("RF-11 e RF-12: encerramento", () => {
     expect((await postar(url, ENCERRAMENTO)).statusCode).toBe(409);
   });
 
+  it("não usa texto do modelo nem deixa abrir seção falsa", async () => {
+    const id = await criarAnalise();
+    const prevencao = "# ## Correção\n  ### Outra\nfim";
+    await postar(`/api/analises/${id}/encerramento`, { ...ENCERRAMENTO, prevencao });
+    const documento = cenario.base.documentos.get(`aprendido-${id}`)?.documento;
+    expect(documento?.corpo.match(/^## .*/gm)).toEqual([
+      "## Resumo",
+      "## Causa raiz",
+      "## Solução",
+      "## Prevenção",
+    ]);
+    expect(documento?.titulo).toContain(RELATO);
+    expect(JSON.stringify(documento)).not.toContain("Checkout fora do ar");
+  });
+
+  it("recusa o segundo de dois encerramentos simultâneos sem trocar o texto da base", async () => {
+    const id = await criarAnalise();
+    const url = `/api/analises/${id}/encerramento`;
+    const respostas = await Promise.all([
+      postar(url, ENCERRAMENTO),
+      postar(url, { ...ENCERRAMENTO, causaRaiz: "Outra causa qualquer" }),
+    ]);
+    expect(respostas.map((r) => r.statusCode).sort()).toEqual([201, 409]);
+    const salva = cenario.repositorio.buscar(id)?.encerramento?.causaRaiz;
+    expect(cenario.base.documentos.get(`aprendido-${id}`)?.documento.corpo).toContain(salva);
+  });
+
   it("continua aberta se a indexação falhar", async () => {
     const id = await criarAnalise();
     cenario.base.indexar = () => Promise.reject(new Error("weaviate caiu"));
@@ -116,6 +161,13 @@ describe("operação", () => {
       const ruim = await cenario.servidor.inject(`/api/conhecimento/busca${query}`);
       expect(ruim.statusCode).toBe(400);
     }
+  });
+
+  it("RNF-01: mascara a busca e não grava a URL no log", async () => {
+    await cenario.servidor.inject("/api/conhecimento/busca?q=senha%3Dhunter2%20esgotamento");
+    expect(cenario.base.consultas).toEqual(["senha=[SEGREDO] esgotamento"]);
+    expect(cenario.linhasDeLog.join()).not.toContain("hunter2");
+    expect(cenario.linhasDeLog.join()).toContain('"rota":"/api/conhecimento/busca"');
   });
 
   it("separa processo vivo de dependência pronta", async () => {

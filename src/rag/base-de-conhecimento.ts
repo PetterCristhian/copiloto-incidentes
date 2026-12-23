@@ -1,5 +1,5 @@
-import type { Evidencia, TipoDeDocumento } from "../domain/esquemas.ts";
-import type { Documento, Origem } from "./documentos.ts";
+import type { Evidencia, Origem, TipoDeDocumento } from "../domain/esquemas.ts";
+import type { Documento } from "./documentos.ts";
 
 export type TrechoEncontrado = Omit<Evidencia, "rotulo">;
 

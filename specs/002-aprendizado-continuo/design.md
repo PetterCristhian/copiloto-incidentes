@@ -8,4 +8,4 @@
 
 Cada trecho guarda a `origem`: `arquivo` ou `aplicacao`. A ingestão remove trechos órfãos apenas da origem `arquivo` (RF-13).
 
-O texto do postmortem é o que a pessoa escreveu, sem reescrita por IA: a base não deve aprender com a saída do próprio modelo.
+O título e o texto do postmortem são o que as pessoas escreveram, sem reescrita por IA: a base não deve aprender com a saída do próprio modelo.

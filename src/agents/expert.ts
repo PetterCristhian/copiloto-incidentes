@@ -3,6 +3,7 @@ import type { BaseChatModel } from "@langchain/core/language_models/chat_models"
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import type { RunnableConfig } from "@langchain/core/runnables";
 import type { z } from "zod";
+import { ErroDeAplicacao } from "../domain/erros.ts";
 import type { Evidencia } from "../domain/esquemas.ts";
 
 export function lerPrompt(nome: string): string {
@@ -14,10 +15,16 @@ export function configDoExpert(nome: string, config: RunnableConfig = {}): Runna
   return { ...config, runName: nome, metadata: { ...config.metadata, expert: nome } };
 }
 
-/** Delimita conteúdo externo. O fechamento da marcação é removido para o texto não "escapar". */
-export function comoDados(marcacao: string, conteudo: string): string {
-  const seguro = conteudo.replace(new RegExp(`</?${marcacao}\\b[^>]*>`, "gi"), "");
-  return `<${marcacao}>\n${seguro}\n</${marcacao}>`;
+const MARCACOES = ["relato", "evidencias", "buscas", "diagnostico", "incidente"] as const;
+type Marcacao = (typeof MARCACOES)[number];
+const ABERTURA_DE_MARCACAO = new RegExp(`<(?=\\s*/?\\s*(?:${MARCACOES.join("|")})\\b)`, "gi");
+
+/**
+ * Delimita conteúdo externo. Nenhuma marcação do prompt pode vir de dentro do conteúdo, nem a de
+ * outro bloco. O "<" é trocado em vez de removido, porque remover pode formar uma marcação nova.
+ */
+export function comoDados(marcacao: Marcacao, conteudo: string): string {
+  return `<${marcacao}>\n${conteudo.replace(ABERTURA_DE_MARCACAO, "&lt;")}\n</${marcacao}>`;
 }
 
 export function formatarEvidencias(evidencias: Evidencia[]): string {
@@ -40,8 +47,32 @@ export function criarExpert<T extends Record<string, unknown>>(
   const estruturado = modelo
     .withStructuredOutput<T>(esquema, { name: nome })
     .withRetry({ stopAfterAttempt: 2 });
-  return async (entrada, config) =>
-    esquema.parse(
-      await estruturado.invoke([sistema, new HumanMessage(entrada)], configDoExpert(nome, config)),
+  return (entrada, config) =>
+    chamarModelo(
+      async () =>
+        esquema.parse(
+          await estruturado.invoke(
+            [sistema, new HumanMessage(entrada)],
+            configDoExpert(nome, config),
+          ),
+        ),
+      config,
     );
+}
+
+/** Modelo desligado ou resposta fora do formato: o usuário recebe a causa provável, não um 500. */
+export async function chamarModelo<T>(
+  chamada: () => Promise<T>,
+  config?: RunnableConfig,
+): Promise<T> {
+  try {
+    return await chamada();
+  } catch (erro) {
+    if (config?.signal?.aborted) throw erro;
+    throw new ErroDeAplicacao(
+      502,
+      "O modelo de IA não respondeu ou devolveu um formato inválido. Verifique o provedor e tente de novo.",
+      { cause: erro },
+    );
+  }
 }

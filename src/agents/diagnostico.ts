@@ -16,7 +16,14 @@ import {
 } from "../domain/esquemas.ts";
 import type { BaseDeConhecimento } from "../rag/base-de-conhecimento.ts";
 import { recuperarEvidencias } from "../rag/recuperacao.ts";
-import { comoDados, configDoExpert, criarExpert, formatarEvidencias, lerPrompt } from "./expert.ts";
+import {
+  chamarModelo,
+  comoDados,
+  configDoExpert,
+  criarExpert,
+  formatarEvidencias,
+  lerPrompt,
+} from "./expert.ts";
 
 const MAXIMO_DE_RODADAS = 2;
 const DOCUMENTOS_POR_BUSCA = 1;
@@ -66,9 +73,9 @@ export function criarExpertDeDiagnostico(
       new HumanMessage(`${contexto}\n\n${formatarEvidencias(iniciais)}`),
     ];
     for (let rodada = 0; rodada < MAXIMO_DE_RODADAS; rodada++) {
-      const resposta = await comFerramenta.invoke(
-        mensagens,
-        configDoExpert("investigacao", config),
+      const resposta = await chamarModelo(
+        () => comFerramenta.invoke(mensagens, configDoExpert("investigacao", config)),
+        config,
       );
       const chamadas = resposta.tool_calls ?? [];
       if (chamadas.length === 0) break;
@@ -91,7 +98,7 @@ export function criarExpertDeDiagnostico(
     const contexto = [
       comoDados("relato", relato),
       `Serviços afetados: ${triagem.servicos.join(", ") || "não identificados"}`,
-      `Buscas já feitas: ${triagem.consultas.join("; ")}`,
+      comoDados("buscas", triagem.consultas.join("\n")),
     ].join("\n\n");
     const evidencias = await investigar(contexto, iniciais, config);
     const diagnostico = await diagnosticar(

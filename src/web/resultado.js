@@ -153,7 +153,7 @@ function evidencias(lista) {
         el(
           "p",
           { class: "dica" },
-          `${e.tipo} · similaridade do documento ${e.similaridade.toFixed(2).replace(".", ",")}`,
+          `${e.tipo}${e.origem === "aplicacao" ? " registrado por usuário" : ""} · similaridade do documento ${e.similaridade.toFixed(2).replace(".", ",")}`,
         ),
         el("p", { class: "texto" }, e.texto.slice(e.texto.indexOf("\n") + 1)),
       ),

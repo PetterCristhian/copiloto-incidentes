@@ -8,7 +8,12 @@ import type {
   PlanoProposto,
   Triagem,
 } from "../domain/esquemas.ts";
-import { planoTemFonte, validarDiagnostico, validarPlano } from "../domain/validacao.ts";
+import {
+  planoTemFonte,
+  validarComunicacao,
+  validarDiagnostico,
+  validarPlano,
+} from "../domain/validacao.ts";
 import type { BaseDeConhecimento } from "../rag/base-de-conhecimento.ts";
 import { recuperarEvidencias } from "../rag/recuperacao.ts";
 
@@ -25,6 +30,7 @@ const Estado = Annotation.Root({
   comunicacao: Annotation<Comunicacao>,
   avisosDoDiagnostico: Annotation<string[]>,
   avisosDoPlano: Annotation<string[]>,
+  avisosDaComunicacao: Annotation<string[]>,
 });
 export type EstadoDaAnalise = typeof Estado.State;
 
@@ -61,12 +67,14 @@ export function criarGrafo(experts: Experts, base: BaseDeConhecimento) {
       const { valor, avisos } = validarPlano(planoProposto, evidencias);
       return { plano: valor, avisosDoPlano: avisos };
     })
-    .addNode("comunicar", async ({ triagem, diagnostico, plano }, config) => ({
-      comunicacao: await experts.comunicacao(
+    .addNode("comunicar", async ({ triagem, diagnostico, plano, evidencias }, config) => {
+      const mensagens = await experts.comunicacao(
         { triagem, diagnostico: diagnostico!, plano: plano! },
         config,
-      ),
-    }))
+      );
+      const { valor, avisos } = validarComunicacao(mensagens, evidencias);
+      return { comunicacao: valor, avisosDaComunicacao: avisos };
+    })
     .addNode("escalar_sem_evidencia", ({ triagem }) => ({
       diagnostico: null,
       plano: null,

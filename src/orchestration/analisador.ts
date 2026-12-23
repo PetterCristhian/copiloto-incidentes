@@ -128,7 +128,9 @@ function montarAnalise(
     diagnostico: estado.diagnostico,
     plano: estado.plano,
     comunicacao: estado.comunicacao,
-    avisos: [...(estado.avisosDoDiagnostico ?? []), ...(estado.avisosDoPlano ?? [])],
+    avisos: [estado.avisosDoDiagnostico, estado.avisosDoPlano, estado.avisosDaComunicacao].flatMap(
+      (avisos) => avisos ?? [],
+    ),
     rastro: rastro.emOrdem(),
     encerramento: null,
   };

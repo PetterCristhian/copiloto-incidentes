@@ -10,11 +10,21 @@ export function criarServidor(deps: DependenciasDaApi): FastifyInstance {
   const app = Fastify({
     loggerInstance: deps.log,
     bodyLimit: 64 * 1024,
+    // O log padrão grava a URL inteira, e a busca leva texto do usuário nela (RNF-01).
+    disableRequestLogging: true,
   }) as unknown as FastifyInstance;
 
   app.addHook("onSend", async (_req, resposta) => {
     resposta.header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'");
     resposta.header("X-Content-Type-Options", "nosniff");
+  });
+  app.addHook("onResponse", async (req, resposta) => {
+    const { method: metodo, routeOptions } = req;
+    const duracaoMs = Math.round(resposta.elapsedTime);
+    req.log.info(
+      { metodo, rota: routeOptions.url, status: resposta.statusCode, duracaoMs },
+      "requisição atendida",
+    );
   });
   app.setErrorHandler((erro: FastifyError | ErroDeAplicacao, req, resposta) => {
     const { status, mensagem } = traduzirErro(erro);

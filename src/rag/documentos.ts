@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { TIPOS_DE_DOCUMENTO } from "../domain/esquemas.ts";
+import { TIPOS_DE_DOCUMENTO, type Origem } from "../domain/esquemas.ts";
 
 const esquemaCabecalho = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "use letras minúsculas, números e hífen"),
@@ -10,7 +10,6 @@ const esquemaCabecalho = z.object({
   servicos: z.array(z.string()),
 });
 
-export type Origem = "arquivo" | "aplicacao";
 export type Documento = z.infer<typeof esquemaCabecalho> & { corpo: string };
 
 export interface Trecho {

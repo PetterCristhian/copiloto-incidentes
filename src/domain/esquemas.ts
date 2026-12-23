@@ -48,12 +48,14 @@ export const esquemaPassoProposto = z.object({
   acao: z
     .string()
     .describe(
-      'Ação concreta no imperativo, dizendo o que verificar ou mudar e onde. Nunca um título genérico como "Confirmar a causa"',
+      "Frase completa no imperativo, com o que verificar ou mudar e onde. Exemplo: Verifique no log do estoque-worker qual ID de pedido se repete",
     ),
   comando: z
     .string()
     .nullable()
-    .describe("Comando copiado exatamente de uma evidência, ou null se não houver"),
+    .describe(
+      "Comando copiado exatamente de uma evidência. Sem comando na evidência, o valor é nulo",
+    ),
   risco: z.enum(["baixo", "medio", "alto"]),
   fontes,
 });
@@ -74,8 +76,12 @@ export type Comunicacao = z.infer<typeof esquemaComunicacao>;
 export const TIPOS_DE_DOCUMENTO = ["runbook", "postmortem", "servico", "politica"] as const;
 export type TipoDeDocumento = (typeof TIPOS_DE_DOCUMENTO)[number];
 
+/** `arquivo`: revisado, em knowledge/. `aplicacao`: escrito por um usuário ao encerrar. */
+export type Origem = "arquivo" | "aplicacao";
+
 export interface Evidencia {
   rotulo: string;
+  origem: Origem;
   documentoId: string;
   tipo: TipoDeDocumento;
   titulo: string;
