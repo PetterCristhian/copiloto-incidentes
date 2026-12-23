@@ -15,7 +15,7 @@ Pessoa desenvolvedora ou de operações em plantão, que recebe um alerta e prec
 | RF-01 | Receber o relato do incidente em texto livre | Relatos com menos de 15 ou mais de 8.000 caracteres são recusados com erro 400 e mensagem clara |
 | RF-02 | Classificar o incidente | A triagem devolve severidade (SEV1 a SEV4), serviços afetados que existem no catálogo e sintomas |
 | RF-03 | Buscar evidências na base de conhecimento | A busca combina vetor e palavra-chave no Weaviate e descarta trechos abaixo da similaridade mínima |
-| RF-04 | Diagnosticar com fontes | Cada hipótese cita as evidências usadas; o agente pode fazer buscas adicionais por conta própria |
+| RF-04 | Diagnosticar com fontes | Cada hipótese cita as evidências usadas; apoiada em incidente anterior, tem no máximo confiança média e gera aviso; o agente pode fazer buscas adicionais por conta própria |
 | RF-05 | Admitir quando não sabe | Sem evidência suficiente, o sistema não inventa diagnóstico: informa a lacuna e recomenda escalar |
 | RF-06 | Propor plano de ação | Passos ordenados com risco, comando (se houver) e fontes |
 | RF-07 | Validar a saída em código | Citações inexistentes são removidas; comando destrutivo exige aprovação humana; só comando comprovadamente de leitura pode ter risco baixo; comando que não está nas fontes é sinalizado |

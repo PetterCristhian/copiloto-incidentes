@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import estaticos from "@fastify/static";
-import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
+import Fastify, { LogController, type FastifyError, type FastifyInstance } from "fastify";
 import type { ErroDeAplicacao } from "../domain/erros.ts";
 import { traduzirErro, type DependenciasDaApi } from "./http.ts";
 import { registrarRotasDeAnalise } from "./rotas-de-analise.ts";
@@ -11,7 +11,7 @@ export function criarServidor(deps: DependenciasDaApi): FastifyInstance {
     loggerInstance: deps.log,
     bodyLimit: 64 * 1024,
     // O log padrão grava a URL inteira, e a busca leva texto do usuário nela (RNF-01).
-    disableRequestLogging: true,
+    logController: new LogController({ disableRequestLogging: true }),
   }) as unknown as FastifyInstance;
 
   app.addHook("onSend", async (_req, resposta) => {

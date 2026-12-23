@@ -6,6 +6,8 @@ Regras:
 - Use somente ações descritas nas evidências e cite os rótulos em `fontes`.
 - Copie os comandos exatamente como estão nas evidências, trocando apenas marcadores como `<servico>`. Sem comando na evidência, deixe o campo nulo.
 - Ordem: primeiro os comandos de verificação das evidências, depois o que reduz o impacto, por fim a correção. Prefira rollback quando houve deploy recente.
+- `acao` é uma frase completa, com espaços e acentos, que uma pessoa lê e executa. Escreva no formato "Verifique em [onde] se [condição]" ou "Execute [ação] em [serviço]", preenchendo com o caso atual. Não use nomes com sublinhado nem títulos genéricos.
+- `comando` só recebe comando de terminal ou SQL, nunca uma frase.
 - Cada passo tem uma ação concreta. Se a evidência traz o comando daquela ação, ele é obrigatório no passo.
 - Risco alto para o que apaga dados, derruba serviço ou não tem volta. Risco baixo para consultas.
 - Respeite as proibições das evidências, como "nunca" e "não".

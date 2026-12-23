@@ -37,10 +37,11 @@ Esta é a parte que mais mostra por que revisar o que é gerado.
 
 | Problema | Correção |
 | --- | --- |
-| O diagnóstico atribuiu ao incidente atual um detalhe do postmortem de março ("validação de cupom"), com confiança alta | Evidência antiga passou a ir marcada como incidente ANTERIOR, com regra no prompt |
+| O diagnóstico atribuiu ao incidente atual um detalhe do postmortem de março ("validação de cupom"), com confiança alta | Primeiro, evidência marcada como incidente ANTERIOR e regra no prompt. Não bastou: o erro voltou em outra execução. Virou regra em código, com confiança máxima média e aviso |
 | Rollback e encerramento de conexões do banco saíram como risco baixo | Risco mínimo calculado em código |
 | Mensagem de negócio dizia "já estamos aplicando medidas" sem nada executado | Regra e exemplo no prompt |
 | O modelo escrevia a palavra `"null"` no campo de comando, que aparecia como comando não verificado | Limpeza em código |
+| Passos com ação no formato `verificar_status_certificado` | Regra no prompt. O primeiro exemplo usado citava o RabbitMQ e o modelo o copiou para um incidente de certificado; foi trocado por um formato sem assunto |
 
 **Vistos pelos testes**
 

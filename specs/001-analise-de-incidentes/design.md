@@ -43,7 +43,7 @@ Todos usam saída estruturada validada por Zod. Os prompts ficam em `src/agents/
 
 O modelo não é a autoridade sobre as próprias fontes. A validação é determinística:
 
-1. Remove citações a rótulos que não existem. Hipótese sem fonte cai para confiança baixa.
+1. Remove citações a rótulos que não existem. Hipótese sem fonte cai para confiança baixa; apoiada em incidente anterior, fica no máximo em média.
 2. Comando com padrão destrutivo passa para risco alto e exige aprovação.
 3. Só comando de uma lista de leitura pode ter risco baixo. O que não está na lista tem no mínimo risco médio, para que um comando esquecido na lista de destrutivos não passe como seguro.
 4. Comando que não aparece literalmente em um documento de `knowledge/` é marcado como não verificado. Postmortem criado por usuário não serve de prova.

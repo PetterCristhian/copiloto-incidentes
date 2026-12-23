@@ -8,6 +8,8 @@ import type {
   PlanoProposto,
 } from "./esquemas.ts";
 
+type Hipotese = Diagnostico["hipoteses"][number];
+
 /** Resultado de uma regra: o valor corrigido e os avisos do que foi mudado. */
 export interface Validado<T> {
   valor: T;
@@ -94,15 +96,33 @@ export function validarDiagnostico(
     if (validas.length === 0) {
       avisos.push(`${onde}: sem fonte na base, confiança reduzida para baixa.`);
     }
+    const anteriores = evidencias
+      .filter((e) => e.tipo === "postmortem" && validas.includes(e.rotulo))
+      .map((e) => e.rotulo);
+    if (anteriores.length > 0) {
+      avisos.push(
+        `${onde}: apoia-se em incidente anterior (${anteriores.join(", ")}); confirme se os detalhes valem para o caso atual.`,
+      );
+    }
     return {
       descricao: descricao.valor,
       comoConfirmar: comoConfirmar.valor,
       fontes: validas,
-      confianca: validas.length > 0 ? hipotese.confianca : ("baixa" as const),
+      confianca: limitarConfianca(hipotese.confianca, validas.length, anteriores.length),
     };
   });
   const lacunas = diagnostico.lacunas.map((l) => revisarTexto("Lacuna", l, evidencias).valor);
   return { valor: { resumo: resumo.valor, hipoteses, lacunas }, avisos };
+}
+
+/** O modelo tende a atribuir ao caso atual detalhes de um caso antigo; por isso o teto em média. */
+function limitarConfianca(
+  confianca: Hipotese["confianca"],
+  fontes: number,
+  anteriores: number,
+): Hipotese["confianca"] {
+  if (fontes === 0) return "baixa";
+  return anteriores > 0 && confianca === "alta" ? "media" : confianca;
 }
 
 function validarPasso(

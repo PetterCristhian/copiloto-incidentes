@@ -169,6 +169,13 @@ describe("RF-04: hipótese precisa de fonte", () => {
     expect(avisos).toHaveLength(2);
   });
 
+  it("limita a confiança quando a hipótese se apoia em incidente anterior", () => {
+    const anterior = { ...EVIDENCIAS[0]!, tipo: "postmortem" as const };
+    const { valor, avisos } = validarDiagnostico(DIAGNOSTICO, [anterior]);
+    expect(valor.hipoteses[0]?.confianca).toBe("media");
+    expect(avisos).toEqual([expect.stringContaining("incidente anterior (E1)")]);
+  });
+
   it("não mexe em hipótese com fonte válida", () => {
     expect(validarDiagnostico(DIAGNOSTICO, EVIDENCIAS)).toEqual({ valor: DIAGNOSTICO, avisos: [] });
   });

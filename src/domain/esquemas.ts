@@ -15,9 +15,7 @@ const fontes = z
 export const esquemaTriagem = z.object({
   titulo: z
     .string()
-    .describe(
-      "Serviço e sintoma principal, com até 12 palavras. Ex.: Login devolve 401 no auth-api",
-    ),
+    .describe("Serviço e sintoma principal, com até 12 palavras. Formato: [serviço] [sintoma]"),
   justificativa: z
     .string()
     .describe("Uma frase completa ligando o impacto relatado ao nível da política"),
@@ -45,11 +43,7 @@ export const esquemaDiagnostico = z.object({
 export type Diagnostico = z.infer<typeof esquemaDiagnostico>;
 
 export const esquemaPassoProposto = z.object({
-  acao: z
-    .string()
-    .describe(
-      "Frase completa no imperativo, com o que verificar ou mudar e onde. Exemplo: Verifique no log do estoque-worker qual ID de pedido se repete",
-    ),
+  acao: z.string().describe("Frase completa no imperativo, com o que verificar ou mudar e onde"),
   comando: z
     .string()
     .nullable()
