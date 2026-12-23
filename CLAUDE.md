@@ -16,7 +16,7 @@ Recebe o relato de um incidente, busca runbooks e postmortems no Weaviate e devo
 ## Regras
 
 - **Spec primeiro.** Mudança de comportamento começa em `specs/`. O nome do teste cita o requisito (`RF-07: ...`).
-- **O modelo não valida a si mesmo.** Regras de segurança e citações ficam em código (`src/domain/validacao.ts`), nunca só no prompt.
+- **O modelo não valida a si mesmo.** Regras de segurança e citações ficam em código (`src/domain/validacao.ts` e `comandos.ts`), nunca só no prompt.
 - **Dependências entram por parâmetro.** Experts, grafo e API recebem modelo e base de conhecimento prontos; só `src/composicao.ts` cria objetos reais.
 - **Testes de unidade sem rede.** Use os dublês de `tests/fakes/`.
 - **Relato só circula mascarado.** Aplique `mascararSegredos` antes de modelo, banco ou log.
