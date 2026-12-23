@@ -35,31 +35,31 @@ export function criarExpertDeDiagnostico(
   modelo: BaseChatModel,
   base: BaseDeConhecimento,
 ): ExpertDeDiagnostico {
-  if (!modelo.bindTools) throw new Error("O modelo configurado não aceita ferramentas.");
   const diagnosticar = criarExpert(modelo, "diagnostico", esquemaDiagnostico);
   const promptDeInvestigacao = new SystemMessage(lerPrompt("investigacao"));
-  const definicao = {
-    name: "buscar_conhecimento",
-    description: "Busca runbooks e postmortems. Use uma consulta curta com termos técnicos.",
-    schema: z.object({ consulta: z.string().min(3).max(300) }),
-  };
-  const comFerramenta = modelo.bindTools([
-    tool(() => "", definicao), // O modelo só precisa da definição; a execução está em `investigar`.
-  ]);
 
   async function investigar(contexto: string, iniciais: Evidencia[], config?: RunnableConfig) {
     let evidencias = iniciais;
-    const buscar = tool(async ({ consulta }) => {
-      const ampliadas = await recuperarEvidencias(
-        base,
-        [consulta],
-        evidencias,
-        DOCUMENTOS_POR_BUSCA,
-      );
-      const novas = ampliadas.slice(evidencias.length);
-      evidencias = ampliadas;
-      return novas.length > 0 ? formatarEvidencias(novas) : "Nenhuma evidência nova.";
-    }, definicao);
+    const buscar = tool(
+      async ({ consulta }) => {
+        const ampliadas = await recuperarEvidencias(
+          base,
+          [consulta],
+          evidencias,
+          DOCUMENTOS_POR_BUSCA,
+        );
+        const novas = ampliadas.slice(evidencias.length);
+        evidencias = ampliadas;
+        return novas.length > 0 ? formatarEvidencias(novas) : "Nenhuma evidência nova.";
+      },
+      {
+        name: "buscar_conhecimento",
+        description: "Busca runbooks e postmortems. Use uma consulta curta com termos técnicos.",
+        schema: z.object({ consulta: z.string().min(3).max(300) }),
+      },
+    );
+    const comFerramenta = modelo.bindTools?.([buscar]);
+    if (!comFerramenta) throw new Error("O modelo configurado não aceita ferramentas.");
 
     const mensagens: BaseMessage[] = [
       promptDeInvestigacao,

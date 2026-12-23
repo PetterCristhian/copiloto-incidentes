@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ErroDeAplicacao } from "../domain/erros.ts";
-import { traduzirErro, type DependenciasDaApi } from "./servidor.ts";
+import { traduzirErro, validarEntrada, type DependenciasDaApi } from "./http.ts";
 
 const corpoDaAnalise = z.object({
   relato: z
@@ -20,12 +20,6 @@ const corpoDoEncerramento = z.object({
   solucao: campoDoEncerramento,
   prevencao: campoDoEncerramento,
 });
-
-export function validarEntrada<T>(esquema: z.ZodType<T>, dados: unknown): T {
-  const resultado = esquema.safeParse(dados ?? {});
-  if (resultado.success) return resultado.data;
-  throw new ErroDeAplicacao(400, resultado.error.issues[0]?.message ?? "Dados inválidos.");
-}
 
 export function registrarRotasDeAnalise(app: FastifyInstance, deps: DependenciasDaApi): void {
   const { analisar, encerrar, repositorio } = deps;

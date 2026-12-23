@@ -1,8 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { TIPOS_DE_DOCUMENTO } from "../domain/esquemas.ts";
-import { validarEntrada } from "./rotas-de-analise.ts";
-import type { DependenciasDaApi } from "./servidor.ts";
+import { validarEntrada, type DependenciasDaApi } from "./http.ts";
 
 const consulta = z.object({
   q: z
